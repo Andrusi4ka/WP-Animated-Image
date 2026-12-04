@@ -1,0 +1,72 @@
+/* WP Animated Image — front end.
+ * Every per-screen value is a --wpai-* variable (set in media queries by the plugin). */
+
+/* The layer: fills the container (row / section) frontend.js moved it into. */
+.wpai {
+	position: absolute;
+	inset: 0;
+	z-index: var(--wpai-z, -1); /* -1 behind the content, 5 above it */
+	pointer-events: none;
+}
+
+/* The container (classes set by frontend.js). */
+.wpai-host--relative { position: relative; }
+/* Own stacking context: "behind" stays above the container's own background. */
+.wpai-host { isolation: isolate; }
+.wpai-host--clip { overflow: hidden; overflow: clip; }
+
+/* Position: anchor (h / v, %), offset (x / y), size and opacity. */
+.wpai__pos {
+	position: absolute;
+	left: calc(var(--wpai-h, 100) * 1% + var(--wpai-x, 0px));
+	top: calc(var(--wpai-v, 50) * 1% + var(--wpai-y, 0px));
+	width: var(--wpai-w, 40vw);
+	max-width: var(--wpai-maxw, none);
+	transform: translate(calc(var(--wpai-h, 100) * -1%), calc(var(--wpai-v, 50) * -1%));
+	opacity: var(--wpai-o, 1);
+	display: var(--wpai-d, block);
+}
+
+/* Smooth in Firefox too: the moving and turning parts get their own
+ * compositor layers, so the browser moves a finished picture instead of
+ * drawing the image again on every frame (that redrawing, snapped to whole
+ * pixels, is what makes slow rotations shiver there). */
+.wpai__move,
+.wpai__spin {
+	will-change: transform;
+	backface-visibility: hidden;
+	transform-style: flat;
+}
+
+.wpai__spin {
+	transform-origin: 50% 50%;
+	animation-name: var(--wpai-anim, wpai-spin);
+	animation-duration: var(--wpai-spin, 60s);
+	animation-direction: var(--wpai-dir, normal);
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+.wpai.is-paused .wpai__spin { animation-play-state: paused; }
+
+.wpai__spin img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: auto;
+	margin: 0;
+	border: 0;
+	box-shadow: none;
+	/* Firefox: smooth edges on a turning image instead of stair-steps. */
+	outline: 1px solid transparent;
+	backface-visibility: hidden;
+}
+
+/* translateZ keeps the turn on the GPU from the first frame on. */
+@keyframes wpai-spin {
+	from { transform: rotate(0deg) translateZ(0); }
+	to { transform: rotate(360deg) translateZ(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpai__spin { animation: none; }
+}

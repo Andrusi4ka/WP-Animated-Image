@@ -1,0 +1,45 @@
+# Publishes a release with wp-animated-image.zip for every "vX.Y.Z" tag; sites
+# with the plugin then see the update under Plugins (wp-animated-image.php:
+# wpai_updates()). Only once the syntax check (tests.yml) has passed.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+# To publish the release. The actions are pinned to a commit (their tag in a comment).
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          header=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K\S+' wp-animated-image.php)
+          constant=$(grep -m1 -oP "define\( 'WPAI_VERSION', '\K[^']+" wp-animated-image.php)
+          stable=$(grep -m1 -oP '^Stable tag:\s*\K\S+' readme.txt)
+          if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ] || [ "$tag" != "$stable" ]; then
+            echo "::error::Tag v$tag, Version $header, WPAI_VERSION $constant and readme.txt Stable tag $stable must match."
+            exit 1
+          fi
+
+      # git archive leaves out what .gitattributes marks export-ignore (dev files).
+      # The folder in the zip is "wp-animated-image", as the plugin is installed.
+      - name: Build wp-animated-image.zip
+        run: |
+          git archive --format=zip --prefix=wp-animated-image/ -o wp-animated-image.zip HEAD
+
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: wp-animated-image.zip
+          generate_release_notes: true
