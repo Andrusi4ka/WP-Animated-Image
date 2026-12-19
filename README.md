@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" width="96" alt="" align="right">
+
 # WP Animated Image
 
 Decorative animated images for WordPress page sections: an image from the media library that spins, drifts slowly around or both, behind or above the section's content — with every setting per screen. Insert it with a shortcode or the WPBakery element.
@@ -32,6 +34,12 @@ To turn it off on tablets and phones: **Display > Show on this screen**, the tab
 
 Deactivate, then **Delete** under Plugins: the animations, their settings and the stored update check are removed. The images stay in the media library.
 
+## Reports to Relevant
+
+Once a day, and when one of Relevant's plugins is installed, updated, activated, deactivated or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+
+See [beacon/README.md](beacon/README.md).
+
 ## Releasing a new version
 
 1. Raise the version in `wp-animated-image.php` (the `Version:` header and `WPAI_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry to `readme.txt`.
@@ -40,7 +48,7 @@ Deactivate, then **Delete** under Plugins: the animations, their settings and th
    git tag v1.2.1
    git push origin main --tags
    ```
-3. The *Release* workflow checks the syntax, checks that the three versions match the tag, builds `wp-animated-image.zip` (without the repository's dev files) and publishes the release. Sites see the update within about 12 hours, or at once with **Dashboard > Updates > Check again**.
+3. The *Release* workflow checks the syntax, checks that the three versions match the tag, builds `wp-animated-image.zip` (without the repository's dev files) and `update.json` (`.github/update-json.php`) and publishes the release with both. Sites read `update.json`, not GitHub's API, which allows only 60 requests an hour from one server. Sites see the update within about 12 hours, or at once with **Dashboard > Updates > Check again**.
 
 A copy of the plugin that is a git working copy (its folder holds `.git`) is never offered updates, so an update cannot wipe work in progress.
 

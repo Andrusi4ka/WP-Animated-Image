@@ -1,15 +1,15 @@
 # WP Animated Image: інструкції для нового чату
 
-Власний плагін WordPress: декоративні анімовані зображення для секцій. Автор Andrii Boiko,
-репозиторій `Andrusi4ka/WP-Animated-Image`. Цей файл, `README.md` і `docs/` не потрапляють у
-реліз (`export-ignore` у `.gitattributes`).
+Власний плагін WordPress: декоративні анімовані зображення для секцій. Автор Relevant AS,
+репозиторій `Andrusi4ka/WP-Animated-Image`. Цей файл і `docs/` не потрапляють у реліз
+(`export-ignore` у `.gitattributes`); `README.md` потрапляє: з нього маяк бере скріншоти.
 
 ## Як працювати з користувачем
 
 - Відповідай українською.
 - Ідеї й «чи можемо ми…» — обговорення: план + порада, код лише після «так / давай / зроби».
 - Коміти: автор і комітер **Relevant AS** (налаштовано в `.git/config` цієї копії); автор плагіна
-  в заголовку — Andrii Boiko. Комітить і пушить лише на прохання. Одна гілка — `main`.
+  в заголовку — теж Relevant AS. Комітить і пушить лише на прохання. Одна гілка — `main`.
 - **Адаптивність — як у WP Swiper**: маленькі іконки екранів у рядку назви кожного поля, один
   екран на весь редактор, зелена крапка = своє значення, порожнє = успадковане. Не вигадувати
   інших схем (окремі панелі на екран уже відхилено).
@@ -33,7 +33,11 @@
   екран (`.wpai-dev[data-device]`); `assets/js/admin.js` — `setDevice()` один на весь редактор
   (`localStorage wpaiDevice`), `syncField()` — плейсхолдери, крапки, успадкований вибір.
 - Оновлення: Plugin Update Checker 5.7 у `vendor/` (як у WP Swiper), реліз — тег `vX.Y.Z` →
-  `.github/workflows/release.yml` збирає `wp-animated-image.zip` через `git archive`.
+  `.github/workflows/release.yml` збирає `wp-animated-image.zip` через `git archive`
+  і `update.json` (`.github/update-json.php`). Сайти читають `update.json`, а не API GitHub
+  (там ліміт 60 запитів на годину з сервера). Обидва файли в релізі обов'язкові.
+- `beacon/` — звіти до центру Relevant (Plugin Monitor). Папка однакова в усіх плагінах: тут її не
+  змінювати, надто `public_key` і `address_file` у `beacon/config.php`.
 - `uninstall.php` — видаляє анімації й `external_updates-wp-animated-image`.
 
 ## Ще не зроблено

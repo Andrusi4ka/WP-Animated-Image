@@ -1,4 +1,4 @@
-# Publishes a release with wp-animated-image.zip for every "vX.Y.Z" tag; sites
+# Publishes a release with wp-animated-image.zip and update.json for every "vX.Y.Z" tag; sites
 # with the plugin then see the update under Plugins (wp-animated-image.php:
 # wpai_updates()). Only once the syntax check (tests.yml) has passed.
 name: Release
@@ -39,7 +39,17 @@ jobs:
         run: |
           git archive --format=zip --prefix=wp-animated-image/ -o wp-animated-image.zip HEAD
 
+      # What the sites read to see the update (instead of GitHub's API, which
+      # allows few requests): no release without it.
+      - name: Build update.json
+        run: |
+          php .github/update-json.php > update.json
+          jq -e --arg version "${GITHUB_REF_NAME#v}" '.version == $version and (.sections.changelog | contains($version)) and (.download_url | endswith("/v" + $version + "/wp-animated-image.zip"))' update.json
+
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: wp-animated-image.zip
+          files: |
+            wp-animated-image.zip
+            update.json
+          fail_on_unmatched_files: true
           generate_release_notes: true

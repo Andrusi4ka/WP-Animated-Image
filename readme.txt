@@ -4,7 +4,7 @@ Tags: animation, decoration, rotate, wpbakery, background
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,8 @@ WP Animated Image adds an "Animated images" menu where you create animations —
 * No dependencies on the site (no jQuery, no GSAP): the turn is CSS, the drift the Web Animations API; both run on the GPU, smooth in Firefox too. Paused while the section is off screen; respects "reduce motion".
 
 Bundles [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker) 5 (MIT).
+
+Reports to Relevant: once a day, and when one of Relevant's plugins is installed, updated, switched on or off or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
 
 == Installation ==
 
@@ -43,6 +45,10 @@ Display > "Show on this screen": click the tablet icon, then Hide. Phones inheri
 Deactivate it, then Delete under Plugins: its animations and settings are removed. The images stay in the media library.
 
 == Changelog ==
+
+= 1.3.0 =
+* Reports to Relevant: the site tells Relevant AS which version of WP Animated Image it has and when it is installed, updated, switched on or off or deleted, so Relevant knows where an update is needed, and can update it from afar. No images or animations are sent; what is sent is listed in the plugin's description. The animations work as before.
+* Updates: the site reads one small file of the latest release instead of asking GitHub's API, which allows few requests from one server. No more "Could not determine if updates are available" (HTTP status code: 403) where many sites or plugins share a server. This update itself may still meet it once: try again an hour later.
 
 = 1.2.0 =
 * Updates from GitHub releases under Plugins (Update now, auto-updates).

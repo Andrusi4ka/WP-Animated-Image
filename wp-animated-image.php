@@ -3,11 +3,11 @@
  * Plugin Name:       WP Animated Image
  * Plugin URI:        https://github.com/Andrusi4ka/WP-Animated-Image
  * Description:       Decorative animated images for page sections: spin, wander or both. Create animations with their own image and per-screen settings, insert them with a shortcode or the WPBakery element.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Author:            Andrii Boiko
- * Author URI:        https://github.com/Andrusi4ka
+ * Author:            Relevant AS
+ * Author URI:        https://relevant.no/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       wp-animated-image
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPAI_VERSION', '1.2.0' );
+define( 'WPAI_VERSION', '1.3.0' );
 define( 'WPAI_REPOSITORY', 'https://github.com/Andrusi4ka/WP-Animated-Image/' );
 define( 'WPAI_FILE', __FILE__ );
 define( 'WPAI_DIR', plugin_dir_path( __FILE__ ) );
@@ -41,10 +41,14 @@ function wpai_asset_version( $path ) {
 	return $time ? WPAI_VERSION . '.' . $time : WPAI_VERSION;
 }
 
+require_once WPAI_DIR . 'beacon/load.php';
 require_once WPAI_DIR . 'includes/class-wpai-settings.php';
 require_once WPAI_DIR . 'includes/class-wpai-render.php';
 require_once WPAI_DIR . 'includes/class-wpai-admin.php';
 require_once WPAI_DIR . 'includes/class-wpai-wpbakery.php';
+
+// Reports to Relevant (beacon/README.md): never on the site's own pages.
+Relevant_Beacon_Loader::plugin( 'wp-animated-image', __FILE__, 'WP Animated Image', 'edit_posts', 'Andrusi4ka/WP-Animated-Image' );
 
 /**
  * Register the animation post type: one post = one animation preset.
@@ -98,8 +102,12 @@ function wpai_is_working_copy() {
 
 /**
  * Updates from GitHub: a new release (tag "vX.Y.Z" with the
- * wp-animated-image.zip built by .github/workflows/release.yml) shows up under
- * Plugins like any other update, with "Update now" and auto-updates.
+ * wp-animated-image.zip and update.json made by .github/workflows/release.yml)
+ * shows up under Plugins like any other update, with "Update now" and
+ * auto-updates.
+ * The site reads the release's update.json (.github/update-json.php), a plain
+ * file: GitHub's API allows 60 requests an hour from one server, too few for
+ * many sites with many plugins on it ("HTTP status code: 403").
  * Not for a git working copy (wpai_is_working_copy()).
  */
 function wpai_updates() {
@@ -110,9 +118,9 @@ function wpai_updates() {
 	}
 	require_once $library;
 
-	$checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( WPAI_REPOSITORY, WPAI_FILE, 'wp-animated-image' );
-	// The release's zip, which holds just the plugin (not the repository's dev files).
-	$checker->getVcsApi()->enableReleaseAssets( '/wp-animated-image\.zip($|[?&#])/i' );
+	$checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( WPAI_REPOSITORY . 'releases/latest/download/update.json', WPAI_FILE, 'wp-animated-image' );
+	// A file takes no questions: nothing about the site (its versions, its language) goes with the request.
+	$checker->addQueryArgFilter( '__return_empty_array' );
 }
 add_action( 'plugins_loaded', 'wpai_updates' );
 
